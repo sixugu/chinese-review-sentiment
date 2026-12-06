@@ -1,6 +1,6 @@
 # Chinese Review Sentiment Classification
 
-Binary sentiment classification (positive / negative) on ~17k Chinese user reviews of books, hotels and electronics. I compare a TF-IDF baseline, an averaged-embedding MLP and a BiLSTM on one fixed split, plus a script to fine-tune BERT.
+Binary sentiment classification (positive / negative) on ~17k Chinese user reviews of books, hotels and electronics. I compare a TF-IDF baseline, an averaged-embedding MLP, a BiLSTM and fine-tuned BERT on one fixed split.
 
 This started as a weekly assignment in a deep learning / NLP research mentorship (Week 5: RNNs and LSTMs). My first version reported 62% test accuracy. That number turned out to be wrong, so I rebuilt the pipeline. The section below explains what was broken.
 
@@ -10,7 +10,8 @@ Test set: 1,675 reviews (804 neg / 871 pos), never used for model selection.
 
 | Model | Val acc | Test acc | Test macro-F1 | Params |
 |---|---|---|---|---|
-| TF-IDF (word 1–2 grams) + logistic regression | 0.913 | **0.899** | **0.899** | – |
+| Fine-tuned `bert-base-chinese` | 0.943 | **0.939** | **0.939** | 102M |
+| TF-IDF (word 1–2 grams) + logistic regression | 0.913 | 0.899 | 0.899 | – |
 | Averaged word embeddings + MLP | 0.894 | 0.872 | 0.871 | 2.8M |
 | BiLSTM (packed sequences) | 0.881 | 0.861 | 0.861 | 3.0M |
 
@@ -18,12 +19,11 @@ Test set: 1,675 reviews (804 neg / 871 pos), never used for model selection.
 
 What I take from this:
 
-- **The simple baseline wins.** Sentiment in short reviews is mostly carried by individual words and short phrases (好评, 太差, 不推荐), and TF-IDF bigrams capture those directly. With 13k training examples and embeddings learned from scratch, neither neural model beats it.
+- **Pretraining is what makes the difference.** Fine-tuned BERT gets 93.9%, cutting test errors from 169 (TF-IDF) to 102. It converges in two epochs; the third epoch slightly lowered validation accuracy, so the epoch-2 checkpoint is kept.
+- **Among models trained from scratch, the simple baseline wins.** Sentiment in short reviews is mostly carried by individual words and short phrases (好评, 太差, 不推荐), and TF-IDF bigrams capture those directly. With 13k training examples and embeddings learned from scratch, neither neural model beats it.
 - **Both neural models overfit quickly.** Train accuracy goes above 98% while validation stays below 90% and peaks around epoch 7. I keep the checkpoint with the best validation accuracy instead of the last epoch.
 - **The BiLSTM struggles with long reviews.** Its error rate on reviews longer than 160 words (which are truncated) is 22.7%, against 10.7% for the MLP. On shorter reviews the two are about the same.
 - **Mixed-sentiment reviews are the hardest.** Reviews with contrast words (但, 不过, 可是) make up 23% of the test set but 27–29% of the errors. A typical one is 东西不错，客服服务态度挺好，就是快递太差劲, which is labeled negative. Some labels look noisy too.
-
-A pretrained model should help most with the last point. `bert_finetune.py` fine-tunes `bert-base-chinese` on exactly the same split. It needs a GPU (see below), so it has not been run here.
 
 ## What was wrong in the first version
 
@@ -71,7 +71,7 @@ For BERT, open a Google Colab notebook with a GPU runtime, upload the repo with 
 
 ```bash
 pip install transformers
-python bert_finetune.py         # 3 epochs, roughly 10 min on a T4
+python bert_finetune.py         # 3 epochs, about 9 min per epoch on a free Colab T4
 ```
 
 All runs use seed 42. Hyperparameters: embedding dim 128, hidden dim 128, dropout 0.3, Adam with lr 1e-3, batch size 64, early stopping with patience 2.

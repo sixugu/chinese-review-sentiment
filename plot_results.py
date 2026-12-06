@@ -14,7 +14,8 @@ for ax, k in zip(axes, neural):
     ep = [r["epoch"] for r in h]
     if "train_acc" in h[0]:
         ax.plot(ep, [r["train_acc"] for r in h], "o-", label="train acc")
-    ax.plot(ep, [r["val_acc"] for r in h], "s-", label="val acc")
+    ax.plot(ep, [r["val_acc"] for r in h], "s-", color="tab:orange", label="val acc")
+    ax.set_xticks(ep)
     ax.axvline(m[k]["best_epoch"], color="gray", ls=":", lw=1)
     ax.set_title(names[k])
     ax.set_xlabel("epoch")
