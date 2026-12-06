@@ -1,0 +1,7 @@
+torch
+jieba
+scikit-learn
+numpy
+matplotlib
+# for bert_finetune.py only
+# transformers
