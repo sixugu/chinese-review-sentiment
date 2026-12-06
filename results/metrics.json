@@ -248,6 +248,56 @@
           ]
         ]
       }
+    },
+    "bert": {
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.2871,
+          "val_acc": 0.927
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.1402,
+          "val_acc": 0.9426
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.0742,
+          "val_acc": 0.939
+        }
+      ],
+      "best_epoch": 2,
+      "params": 102269186,
+      "val": {
+        "accuracy": 0.9426,
+        "macro_f1": 0.9425,
+        "confusion": [
+          [
+            748,
+            54
+          ],
+          [
+            42,
+            828
+          ]
+        ]
+      },
+      "test": {
+        "accuracy": 0.9391,
+        "macro_f1": 0.939,
+        "confusion": [
+          [
+            746,
+            58
+          ],
+          [
+            44,
+            827
+          ]
+        ]
+      },
+      "run": "Google Colab, T4 GPU, max_len 256, batch 32, lr 2e-5, 3 epochs (~9 min/epoch)"
     }
   }
 }
